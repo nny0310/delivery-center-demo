@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>配送中心ERP系统</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #14202b;
+        --muted: #697789;
+        --line: #dce3eb;
+        --side: #162231;
+        --side-soft: #223246;
+        --active: #e8f4f1;
+        --accent: #0f8b74;
+        --danger: #d92828;
+        --danger-soft: #fff1f1;
+        --paper: #ffffff;
+        --wash: #f4f7fa;
+        --shadow: 0 18px 55px rgba(20, 32, 43, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
+          sans-serif;
+        background: var(--wash);
+        color: var(--ink);
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 256px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        background: var(--side);
+        color: #eef5f9;
+        padding: 22px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 8px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background:
+          linear-gradient(135deg, #15a486 0%, #15a486 48%, transparent 49%),
+          linear-gradient(315deg, #f0c94b 0%, #f0c94b 48%, #2d4159 49%);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+        flex: 0 0 auto;
+      }
+
+      .brand-title {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .brand-subtitle {
+        color: #aebccc;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .nav {
+        display: grid;
+        gap: 6px;
+      }
+
+      .nav-button {
+        appearance: none;
+        border: 0;
+        width: 100%;
+        border-radius: 8px;
+        padding: 11px 12px;
+        background: transparent;
+        color: #dbe7ef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+        font: inherit;
+        font-size: 15px;
+        text-align: left;
+        transition:
+          background 160ms ease,
+          color 160ms ease,
+          transform 160ms ease;
+      }
+
+      .nav-button:hover,
+      .nav-button:focus-visible {
+        outline: none;
+        background: var(--side-soft);
+        color: #ffffff;
+      }
+
+      .nav-button.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      }
+
+      .nav-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        font-weight: 650;
+      }
+
+      .nav-icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 2px solid currentColor;
+        position: relative;
+        flex: 0 0 auto;
+      }
+
+      .nav-icon.goods::after {
+        display: none;
+      }
+
+      .nav-icon.goods {
+        border-radius: 999px;
+      }
+
+      .nav-icon.customer {
+        border-radius: 999px 999px 5px 5px;
+      }
+
+      .nav-icon.purchase {
+        border-radius: 5px;
+        transform: rotate(45deg) scale(0.88);
+      }
+
+      .nav-icon.storage::after {
+        top: 6px;
+      }
+
+      .nav-icon.funds {
+        border-radius: 999px;
+      }
+
+      .nav-icon.funds::before {
+        top: 7px;
+      }
+
+      .nav-icon.funds::after {
+        display: none;
+      }
+
+      .nav-icon::before,
+      .nav-icon::after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        right: 3px;
+        height: 2px;
+        background: currentColor;
+      }
+
+      .nav-icon::before {
+        top: 4px;
+      }
+
+      .nav-icon::after {
+        top: 10px;
+      }
+
+      .alert-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: var(--danger);
+        color: white;
+        display: inline-grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1;
+        box-shadow: 0 0 0 3px rgba(217, 40, 40, 0.18);
+        flex: 0 0 auto;
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .topbar {
+        height: 72px;
+        background: rgba(255, 255, 255, 0.86);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        backdrop-filter: blur(16px);
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 750;
+      }
+
+      .status-pill {
+        border: 1px solid #c7d8d2;
+        background: #eef8f5;
+        color: #226b5e;
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .content {
+        padding: 32px;
+      }
+
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .page {
+        display: none;
+      }
+
+      .page.visible {
+        display: block;
+      }
+
+      .overview {
+        padding: 34px;
+      }
+
+      .overview h2 {
+        margin: 0 0 10px;
+        font-size: 28px;
+        line-height: 1.2;
+      }
+
+      .overview p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.8;
+        max-width: 720px;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 26px;
+      }
+
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+        min-height: 104px;
+        background: #fbfcfd;
+      }
+
+      .metric span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 10px;
+        font-size: 28px;
+      }
+
+      .section-head {
+        padding: 34px 34px 20px;
+        border-bottom: 1px solid var(--line);
+        background: #ffffff;
+      }
+
+      .section-kicker {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.2;
+        font-weight: 850;
+      }
+
+      .section-copy {
+        margin: 12px 0 0;
+        color: var(--muted);
+        line-height: 1.75;
+        max-width: 780px;
+      }
+
+      .feature-grid {
+        padding: 24px 34px 34px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .feature-card {
+        appearance: none;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfcfd;
+        color: var(--ink);
+        min-height: 86px;
+        padding: 17px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 720;
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease;
+      }
+
+      .feature-card:hover,
+      .feature-card:focus-visible {
+        outline: none;
+        border-color: #9ac9be;
+        box-shadow: 0 12px 28px rgba(20, 32, 43, 0.1);
+        transform: translateY(-1px);
+      }
+
+      .feature-card.danger {
+        border-color: #efb9b9;
+        background: linear-gradient(90deg, #fff3f3, #ffffff);
+        color: #9e1e1e;
+      }
+
+      .feature-name {
+        min-width: 0;
+      }
+
+      .feature-meta {
+        color: var(--muted);
+        display: block;
+        margin-top: 7px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .feature-card.danger .feature-meta {
+        color: #b54b4b;
+      }
+
+      .error-hero {
+        padding: 42px 42px 28px;
+        background:
+          linear-gradient(90deg, var(--danger-soft), #ffffff 70%),
+          #ffffff;
+        border-bottom: 1px solid #f0c9c9;
+      }
+
+      .error-kicker {
+        margin: 0 0 12px;
+        color: var(--danger);
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .error-title {
+        margin: 0;
+        color: #a71919;
+        font-size: clamp(38px, 5vw, 64px);
+        line-height: 1.06;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .detail-title {
+        font-size: clamp(36px, 4vw, 52px);
+      }
+
+      .error-summary {
+        margin: 18px 0 0;
+        color: #5c6876;
+        font-size: 16px;
+        line-height: 1.7;
+      }
+
+      .error-list {
+        list-style: none;
+        margin: 0;
+        padding: 24px 42px 42px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .error-item {
+        border: 1px solid #f0cccc;
+        border-left: 5px solid var(--danger);
+        border-radius: 8px;
+        background: #fffafa;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 64px;
+      }
+
+      .error-number {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: var(--danger);
+        color: #ffffff;
+        display: inline-grid;
+        place-items: center;
+        font-weight: 850;
+        flex: 0 0 auto;
+      }
+
+      .error-text {
+        font-size: 17px;
+        font-weight: 720;
+      }
+
+      .error-desc {
+        display: block;
+        margin-top: 5px;
+        color: #687584;
+        font-size: 13px;
+        font-weight: 550;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 780px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          padding: 14px;
+          gap: 12px;
+        }
+
+        .brand {
+          padding-bottom: 12px;
+        }
+
+        .main {
+          min-height: calc(100vh - 150px);
+        }
+
+        .topbar {
+          height: auto;
+          align-items: flex-start;
+          gap: 12px;
+          padding: 18px;
+          flex-direction: column;
+        }
+
+        .content {
+          padding: 18px;
+        }
+
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .overview,
+        .section-head,
+        .error-hero {
+          padding: 24px;
+        }
+
+        .feature-grid {
+          grid-template-columns: 1fr;
+          padding: 18px 24px 28px;
+        }
+
+        .error-list {
+          padding: 18px 24px 28px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="系统导航">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <div class="brand-title">配送中心ERP系统</div>
+            <div class="brand-subtitle">Distribution Center</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-button" type="button" data-section="overview">
+            <span class="nav-label">
+              <span class="nav-icon goods" aria-hidden="true"></span>
+              <span>商品</span>
+            </span>
+          </button>
+          <button class="nav-button" type="button" data-section="overview">
+            <span class="nav-label">
+              <span class="nav-icon customer" aria-hidden="true"></span>
+              <span>客户档案</span>
+            </span>
+          </button>
+          <button class="nav-button" type="button" data-section="overview">
+            <span class="nav-label">
+              <span class="nav-icon purchase" aria-hidden="true"></span>
+              <span>采购系统</span>
+            </span>
+          </button>
+          <button class="nav-button" id="orderNav" type="button">
+            <span class="nav-label">
+              <span class="nav-icon" aria-hidden="true"></span>
+              <span>订单系统</span>
+            </span>
+            <span class="alert-dot" aria-label="异常提醒">!</span>
+          </button>
+          <button class="nav-button" type="button" data-section="overview">
+            <span class="nav-label">
+              <span class="nav-icon storage" aria-hidden="true"></span>
+              <span>仓储系统</span>
+            </span>
+          </button>
+          <button class="nav-button" type="button" data-section="overview">
+            <span class="nav-label">
+              <span class="nav-icon funds" aria-hidden="true"></span>
+              <span>资金</span>
+            </span>
+          </button>
+          <button class="nav-button" type="button" data-section="overview">
+            <span class="nav-label">
+              <span class="nav-icon" aria-hidden="true"></span>
+              <span>增值服务</span>
+            </span>
+          </button>
+          <button class="nav-button" type="button" data-section="overview">
+            <span class="nav-label">
+              <span class="nav-icon goods" aria-hidden="true"></span>
+              <span>应用中心</span>
+            </span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h1 class="page-title" id="pageTitle">运营工作台</h1>
+          <span class="status-pill">今日订单监控中</span>
+        </header>
+
+        <section class="content">
+          <div class="panel">
+            <div class="page overview visible" id="overview">
+              <h2>配送中心总览</h2>
+              <p>
+                当前系统正在汇总订单、库存和配送任务。左侧订单系统存在异常提醒，请进入查看需要处理的订单数据问题。
+              </p>
+
+              <div class="metrics" aria-label="运营概览">
+                <div class="metric">
+                  <span>待处理订单</span>
+                  <strong>128</strong>
+                </div>
+                <div class="metric">
+                  <span>待调度订单</span>
+                  <strong>96</strong>
+                </div>
+                <div class="metric">
+                  <span>异常提醒</span>
+                  <strong>4</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="page order-page" id="orderPage" aria-live="polite">
+              <div class="section-head">
+                <p class="section-kicker">订单系统</p>
+                <h2 class="section-title">订单业务功能</h2>
+                <p class="section-copy">
+                  请选择需要查看的订单业务模块。系统已检测到订单异常，请进入异常入口查看并处理问题数据。
+                </p>
+              </div>
+
+              <div class="feature-grid" aria-label="订单系统功能入口">
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销货单
+                    <span class="feature-meta">开单、审核与出库联动</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销售明细表
+                    <span class="feature-meta">逐笔查看销售记录</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销售汇总表（按商品）
+                    <span class="feature-meta">按商品维度统计销量</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销售汇总表（按客户）
+                    <span class="feature-meta">按客户维度汇总销售</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销售收款一览表
+                    <span class="feature-meta">收款记录与到账核对</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    往来单位欠款表
+                    <span class="feature-meta">客户欠款与账期跟踪</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销售利润表
+                    <span class="feature-meta">销售利润与毛利分析</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销售排行表
+                    <span class="feature-meta">商品、客户、渠道排行</span>
+                  </span>
+                </button>
+                <button class="feature-card" type="button">
+                  <span class="feature-name">
+                    销售订单变更表
+                    <span class="feature-meta">跟踪订单修改记录</span>
+                  </span>
+                </button>
+                <button
+                  class="feature-card danger"
+                  id="exceptionEntry"
+                  type="button"
+                >
+                  <span class="feature-name">
+                    订单异常
+                    <span class="feature-meta">4 类异常待处理</span>
+                  </span>
+                  <span class="alert-dot" aria-label="异常提醒">!</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="page order-exception-page" id="exceptionPage" aria-live="polite">
+              <div class="error-hero">
+                <p class="error-kicker">订单系统异常</p>
+                <h2 class="error-title detail-title">订单异常</h2>
+                <p class="error-summary">
+                  系统检测到订单数据存在问题，需要处理后再继续分拣、出库与配送。
+                </p>
+              </div>
+
+              <ol class="error-list">
+                <li class="error-item">
+                  <span class="error-number">!</span>
+                  <span class="error-text">
+                    重复订单
+                    <span class="error-desc">同一客户或同一业务单据出现重复提交记录。</span>
+                  </span>
+                </li>
+                <li class="error-item">
+                  <span class="error-number">!</span>
+                  <span class="error-text">
+                    联系方式缺失
+                    <span class="error-desc">客户手机号或可联系信息不完整，影响配送确认。</span>
+                  </span>
+                </li>
+                <li class="error-item">
+                  <span class="error-number">!</span>
+                  <span class="error-text">
+                    支付状态异常
+                    <span class="error-desc">付款状态与订单状态不一致，需要人工核对。</span>
+                  </span>
+                </li>
+                <li class="error-item">
+                  <span class="error-number">!</span>
+                  <span class="error-text">
+                    购买数量异常
+                    <span class="error-desc">购买数量超出常规范围或与库存校验结果冲突。</span>
+                  </span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const navButtons = document.querySelectorAll(".nav-button");
+      const orderNav = document.querySelector("#orderNav");
+      const orderPage = document.querySelector("#orderPage");
+      const exceptionEntry = document.querySelector("#exceptionEntry");
+      const exceptionPage = document.querySelector("#exceptionPage");
+      const overview = document.querySelector("#overview");
+      const pageTitle = document.querySelector("#pageTitle");
+      const statusPill = document.querySelector(".status-pill");
+
+      function showPage(page, title, status) {
+        document
+          .querySelectorAll(".page")
+          .forEach((item) => item.classList.remove("visible"));
+        page.classList.add("visible");
+        pageTitle.textContent = title;
+        statusPill.textContent = status;
+      }
+
+      function setActiveNav(activeButton) {
+        navButtons.forEach((button) => button.classList.remove("active"));
+        activeButton.classList.add("active");
+      }
+
+      orderNav.addEventListener("click", () => {
+        setActiveNav(orderNav);
+        showPage(orderPage, "订单系统", "订单异常待处理");
+      });
+
+      exceptionEntry.addEventListener("click", () => {
+        setActiveNav(orderNav);
+        showPage(exceptionPage, "订单异常", "检测到 4 类异常");
+      });
+
+      navButtons.forEach((button) => {
+        if (button === orderNav) {
+          return;
+        }
+
+        button.addEventListener("click", () => {
+          setActiveNav(button);
+          showPage(overview, "运营工作台", "今日订单监控中");
+        });
+      });
+    </script>
+  </body>
+</html>
